@@ -1,0 +1,115 @@
+{
+  "description": "Local Python tooling for GitHub project automation. Read this file at session start to discover available scripts before writing new ones.",
+  "schema_version": "1.0",
+  "project_defaults": {
+    "owner": "digital-michael",
+    "repo": "em-lai-project",
+    "project_number": 4,
+    "project_id": "PVT_kwHOAqpHWc4BUc-4"
+  },
+  "scripts": [
+    {
+      "name": "_gh_setup.py",
+      "path": "scripts/_gh_setup.py",
+      "purpose": "Bootstrap repo labels, milestones, and story-level issues from hardcoded plan data.",
+      "inputs": {
+        "config": "EPICS, MILESTONES, and story definitions hardcoded in the script",
+        "auth": "gh CLI authenticated with default scopes"
+      },
+      "outputs": {
+        "labels": "18 labels created (epic:E1–E8, size:XS–XL, delivery types, operational)",
+        "milestones": "4 milestones with due dates (M1–M4)",
+        "issues": "39 story issues with labels, milestone assignments, and structured bodies"
+      },
+      "idempotent": true,
+      "dependencies": ["gh CLI", "python3"],
+      "depends_on_scripts": [],
+      "run_order": 1,
+      "notes": "Must run before any project-level scripts. Checks for existing labels/milestones before creating."
+    },
+    {
+      "name": "_gh_project.py",
+      "path": "scripts/_gh_project.py",
+      "purpose": "Create the GitHub Projects v2 project, Size single-select field, Sprint iteration field, and add all 39 story issues with sprint and size values set.",
+      "inputs": {
+        "config": "SPRINT_MAP and SIZE_MAP hardcoded; SPRINT_STARTS list",
+        "auth": "gh CLI with 'project' OAuth scope (gh auth refresh -s project)"
+      },
+      "outputs": {
+        "project": "Projects v2 project created and linked to repo",
+        "fields": "Size (single-select) and Sprint (iteration) fields created",
+        "items": "All 39 story issues added to project with Sprint and Size values"
+      },
+      "idempotent": true,
+      "dependencies": ["gh CLI with project scope", "python3"],
+      "depends_on_scripts": ["_gh_setup.py"],
+      "run_order": 2,
+      "notes": "Iteration field creation requires correct GQL shape — see lessons-learned L3. After running, manually link project to repo if linkProjectV2ToRepository was not called."
+    },
+    {
+      "name": "_fix_iteration.py",
+      "path": "scripts/_fix_iteration.py",
+      "purpose": "Targeted fix: create or recreate the Sprint iteration field with 6 named sprints and assign all 39 story project items to their correct sprint.",
+      "inputs": {
+        "config": "PROJECT_ID, SPRINTS list, SPRINT_MAP hardcoded",
+        "auth": "gh CLI with 'project' OAuth scope"
+      },
+      "outputs": {
+        "field": "Sprint iteration field with 6 sprints (Apr 26 – Jul 18)",
+        "assignments": "39/39 story items assigned to sprint iterations"
+      },
+      "idempotent": false,
+      "dependencies": ["gh CLI with project scope", "python3"],
+      "depends_on_scripts": ["_gh_project.py"],
+      "run_order": 3,
+      "notes": "Deletes and recreates the iteration field if it already exists with fewer than 6 sprints. Safe to run if _gh_project.py iteration field creation failed."
+    },
+    {
+      "name": "_gh_epics.py",
+      "path": "scripts/_gh_epics.py",
+      "purpose": "Create 8 Epic-level issues ([E1]–[E8]), link story issues as GitHub sub-issues, and add epic issues to the project.",
+      "inputs": {
+        "config": "EPICS list with story mappings hardcoded",
+        "auth": "gh CLI with 'project' OAuth scope"
+      },
+      "outputs": {
+        "issues": "8 epic issues (#40–#47) with type:epic label and story body",
+        "sub_issues": "39 story issues linked as sub-issues under their parent epic",
+        "project_items": "8 epic issues added to project"
+      },
+      "idempotent": true,
+      "dependencies": ["gh CLI with project scope", "python3"],
+      "depends_on_scripts": ["_gh_setup.py", "_gh_project.py"],
+      "run_order": 4,
+      "notes": "Sub-issue linking requires the story database ID (iss['id']), not the issue number. See lessons-learned L4. Checks for existing epics before creating."
+    },
+    {
+      "name": "_gh_epic_dates.py",
+      "path": "scripts/_gh_epic_dates.py",
+      "purpose": "Compute epic duration estimates against a team of 5, print a text Gantt, create 'Planned Start' and 'Planned End' date fields, and set values on all 8 epic project items.",
+      "inputs": {
+        "config": "EPICS, SIZE_MAP, SPRINT_MAP, SPRINT_WINDOWS hardcoded; sizing rule XS=4h S=8h M=16h L=32h XL=64h",
+        "auth": "gh CLI with 'project' OAuth scope"
+      },
+      "outputs": {
+        "stdout": "Text Gantt with per-sprint load and dependency notes",
+        "fields": "Planned Start and Planned End date fields created on project",
+        "dates": "Planned Start/End set on 8 epic items (E3-E7 start May 10, E1/E2/E8 start Apr 26)"
+      },
+      "idempotent": true,
+      "dependencies": ["gh CLI with project scope", "python3"],
+      "depends_on_scripts": ["_gh_epics.py"],
+      "run_order": 5,
+      "notes": "Epic Planned Start is set to the sprint where real build work begins, not the first scoping story sprint. See lessons-learned L9. Roadmap view date field binding must be configured in GitHub UI."
+    }
+  ],
+  "known_limitations": [
+    "GitHub Projects v2 view layout, filter, and grouping cannot be set via API — must use GitHub UI",
+    "Roadmap view date fields must be bound to 'Planned Start'/'Planned End' manually in view Settings",
+    "All scripts are currently hardcoded to this project — see docs/wip/todo.md for reusability work item"
+  ],
+  "auth_requirements": {
+    "default_scope": "gh CLI authenticated (covers issues, labels, milestones, repo API)",
+    "project_scope": "gh auth refresh -s project  (required for all Projects v2 mutations)"
+  }
+}

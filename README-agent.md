@@ -26,6 +26,7 @@ Within that structure, more specific documents override more general ones. In pr
 | `./docs/features.md` | Feature history with datetime and commit references. | Use to identify what exists, when it was added, and related commits. |
 | `./docs/wip/assignment-agent.md` | Active work instructions for the assignment agent. | Follow for in-progress operational guidance while work is underway. |
 | `./docs/wip/assignment.md` | Current assignment details and scope. | Use to understand the active task, boundaries, and expected outcome. |
+| `./scripts/mcp.json` | Machine-readable index of all local Python tooling scripts. | **Read at session start.** Describes each script's purpose, inputs, outputs, idempotency, dependencies, and recommended run order. Use before writing new tooling to avoid duplication. |
 
 ## How to apply precedence
 
@@ -39,16 +40,17 @@ Within that structure, more specific documents override more general ones. In pr
 ## Recommended reading sequence
 
 1. `./README-agent.md`
-2. Relevant files under `./docs/library/company/`
-3. Relevant files under `./docs/library/technology/`
-4. Relevant files under `./docs/library/team/`
-5. `./docs/library/team/implementation-workflow.md`
-6. `./docs/decisions.md`
-7. `./docs/features.md`
-8. `./docs/history/changelog.md`
-9. `./docs/library/project/lessons-learned.md`
-10. `./docs/wip/assignment.md`
-11. `./docs/wip/assignment-agent.md`
+2. `./scripts/mcp.json` — learn what local tooling already exists before writing new scripts
+3. Relevant files under `./docs/library/company/`
+4. Relevant files under `./docs/library/technology/`
+5. Relevant files under `./docs/library/team/`
+6. `./docs/library/team/implementation-workflow.md`
+7. `./docs/decisions.md`
+8. `./docs/features.md`
+9. `./docs/history/changelog.md`
+10. `./docs/library/project/lessons-learned.md`
+11. `./docs/wip/assignment.md`
+12. `./docs/wip/assignment-agent.md`
 
 ## Agent behavior rules
 
